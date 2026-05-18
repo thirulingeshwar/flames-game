@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>💖 FLAMES · The Love Calculator 💖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Quicksand', system-ui, -apple-system, sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, #ffe6b0, #ffb6c1);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 20px rgba(0,0,0,0.2);
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            color: #ffe0f0;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        /* Main Card */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.8s ease;
+        }
+
+        /* Input Section */
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #764ba2;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 1rem;
+            border: 2px solid #e0d0ff;
+            border-radius: 50px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 0 3px rgba(118, 75, 162, 0.2);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(118, 75, 162, 0.3);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Result Section */
+        .result-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #e0d0ff;
+            display: none;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #fef5e7, #ffe8f0);
+            border-radius: 25px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .result-letter {
+            font-size: 6rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-block;
+            width: 120px;
+            height: 120px;
+            line-height: 120px;
+            border-radius: 60px;
+            margin-bottom: 15px;
+            animation: pulse 2s infinite;
+        }
+
+        .result-meaning {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #764ba2;
+            margin: 15px 0;
+        }
+
+        .result-description {
+            font-size: 1rem;
+            color: #555;
+            line-height: 1.6;
+            padding: 0 15px;
+        }
+
+        .names-display {
+            background: white;
+            border-radius: 50px;
+            padding: 12px;
+            margin: 20px 0;
+            font-size: 1.1rem;
+            color: #764ba2;
+        }
+
+        /* Steps Section */
+        .steps-section {
+            margin-top: 25px;
+            background: #f9f5ff;
+            border-radius: 20px;
+            padding: 20px;
+        }
+
+        .steps-title {
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .step-item {
+            background: white;
+            margin: 10px 0;
+            padding: 12px 15px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #764ba2;
+        }
+
+        .step-round {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .step-eliminated {
+            background: #ffe0f0;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .step-letters {
+            font-family: monospace;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        .total-count {
+            background: #667eea20;
+            padding: 10px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #764ba2;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #ffe0e0;
+            color: #c44;
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        /* Reset button */
+        .reset-btn {
+            background: #e0d0ff;
+            color: #764ba2;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: #d0c0f0;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #ffe0f0;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .card { padding: 20px; }
+            h1 { font-size: 2.5rem; }
+            .result-letter { font-size: 4rem; width: 90px; height: 90px; line-height: 90px; }
+            .result-meaning { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✨ FLAMES ✨</h1>
+            <div class="subtitle">💖 Discover the bond between two hearts 💖</div>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <label>🌸 Your Name</label>
+                <input type="text" id="yourName" placeholder="Enter your name..." autocomplete="off">
+            </div>
+
+            <div class="input-group">
+                <label>🌼 Friend's / Crush's Name</label>
+                <input type="text" id="friendName" placeholder="Enter their name..." autocomplete="off">
+            </div>
+
+            <button class="calculate-btn" id="calculateBtn">
+                💕 Calculate Our Bond 💕
+            </button>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px;">Calculating the magic...</p>
+            </div>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <div class="result-section" id="resultSection">
+                <div class="result-card">
+                    <div class="result-letter" id="resultLetter">F</div>
+                    <div class="result-meaning" id="resultMeaning">Friends</div>
+                    <div class="result-description" id="resultDescription"></div>
+                    
+                    <div class="names-display" id="namesDisplay"></div>
+                    
+                    <div class="total-count" id="totalCount"></div>
+                    
+                    <button class="reset-btn" id="resetBtn">🔄 Try Another Pair</button>
+                </div>
+
+                <div class="steps-section" id="stepsSection">
+                    <div class="steps-title">📖 The FLAMES Elimination Process</div>
+                    <div id="stepsList"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            💕 F - Friends | L - Lovers | A - Affection | M - Marriage | E - Enemies | S - Siblings 💕
+        </div>
+    </div>
+
+    <script>
+        const yourNameInput = document.getElementById('yourName');
+        const friendNameInput = document.getElementById('friendName');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const loading = document.getElementById('loading');
+        const errorMessage = document.getElementById('errorMessage');
+        const resultSection = document.getElementById('resultSection');
+        const resetBtn = document.getElementById('resetBtn');
+
+        async function calculateFlames() {
+            const yourName = yourNameInput.value.trim();
+            const friendName = friendNameInput.value.trim();
+
+            if (!yourName || !friendName) {
+                showError('Please enter both names! 💕');
+                return;
+            }
+
+            if (yourName.length < 2 || friendName.length < 2) {
+                showError('Names should have at least 2 letters! ✨');
+                return;
+            }
+
+            // Hide previous results, show loading
+            resultSection.style.display = 'none';
+            errorMessage.style.display = 'none';
+            loading.style.display = 'block';
+
+            try {
+                const response = await fetch('/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        your_name: yourName,
+                        friend_name: friendName
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || data.error) {
+                    throw new Error(data.error || 'Something went wrong');
+                }
+
+                // Display results
+                displayResults(data);
+                loading.style.display = 'none';
+                resultSection.style.display = 'block';
+                
+                // Scroll to results
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            } catch (error) {
+                loading.style.display = 'none';
+                showError(error.message || 'Oops! Something went wrong. Please try again.');
+            }
+        }
+
+        function displayResults(data) {
+            // Set result letter with animation
+            const resultLetter = document.getElementById('resultLetter');
+            const resultMeaning = document.getElementById('resultMeaning');
+            const resultDescription = document.getElementById('resultDescription');
+            const namesDisplay = document.getElementById('namesDisplay');
+            const totalCountSpan = document.getElementById('totalCount');
+
+            // Letter to emoji mapping
+            const letterEmoji = {
+                'F': '💛',
+                'L': '💕',
+                'A': '🌸',
+                'M': '💍',
+                'E': '⚡',
+                'S': '👫'
+            };
+
+            resultLetter.textContent = data.result_letter;
+            resultMeaning.textContent = `${letterEmoji[data.result_letter]} ${data.result_meaning} ${letterEmoji[data.result_letter]}`;
+            resultDescription.textContent = data.result_description;
+            namesDisplay.textContent = `✨ ${data.your_name} 🤝 ${data.friend_name} ✨`;
+            totalCountSpan.innerHTML = `📊 Total remaining letters after cancellation: <strong>${data.total_count}</strong>`;
+
+            // Display elimination steps
+            const stepsList = document.getElementById('stepsList');
+            stepsList.innerHTML = '';
+            
+            if (data.steps && data.steps.length > 0) {
+                data.steps.forEach(step => {
+                    const stepDiv = document.createElement('div');
+                    stepDiv.className = 'step-item';
+                    stepDiv.innerHTML = `
+                        <div class="step-round">Round ${step.round}</div>
+                        <div class="step-letters">FLAMES → ${step.current_letters}</div>
+                        <div class="step-eliminated">✖ Removed: ${step.eliminated}</div>
+                    `;
+                    stepsList.appendChild(stepDiv);
+                });
+                
+                // Add final step
+                const finalDiv = document.createElement('div');
+                finalDiv.className = 'step-item';
+                finalDiv.style.background = '#ffe8f0';
+                finalDiv.style.borderLeftColor = '#ff6b9d';
+                finalDiv.innerHTML = `
+                    <div class="step-round">🎯 Final Result</div>
+                    <div class="step-letters">✨ Remaining: ${data.result_letter}</div>
+                    <div class="step-eliminated">💖 ${data.result_meaning}</div>
+                `;
+                stepsList.appendChild(finalDiv);
+            } else if (data.total_count === 0) {
+                const specialDiv = document.createElement('div');
+                specialDiv.className = 'step-item';
+                specialDiv.style.background = '#fff0d0';
+                specialDiv.innerHTML = `
+                    <div class="step-round">✨ Special Case ✨</div>
+                    <div class="step-letters">No letters remain!</div>
+                    <div class="step-eliminated">Perfect match of names! 💖</div>
+                `;
+                stepsList.appendChild(specialDiv);
+            }
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 4000);
+        }
+
+        function resetForm() {
+            yourNameInput.value = '';
+            friendNameInput.value = '';
+            resultSection.style.display = 'none';
+            errorMessage.style.display = 'none';
+            yourNameInput.focus();
+        }
+
+        // Event listeners
+        calculateBtn.addEventListener('click', calculateFlames);
+        resetBtn.addEventListener('click', resetForm);
+        
+        // Allow Enter key
+        yourNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') calculateFlames();
+        });
+        friendNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') calculateFlames();
+        });
+    </script>
+</body>
+</html>
